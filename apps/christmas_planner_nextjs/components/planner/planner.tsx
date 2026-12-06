@@ -7,18 +7,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { PlanResponse, Store } from '@/lib/plan';
+import { apiFetch, capturedAt, SAMPLE } from '@/lib/sample';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Gift, RefreshCw, Sparkles, X } from 'lucide-react';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 const fmt = (n: number) => n.toLocaleString('en-AU');
 const signed = (n: number) => `${n > 0 ? '+' : ''}${fmt(n)}`;
 const short = (name: string) => name.replace(/^Wilderness /, '');
 
 async function fetchPlan(): Promise<PlanResponse> {
-  const r = await fetch('/api/plan');
+  const r = await apiFetch('/api/plan');
   const json = await r.json();
   if (!r.ok) throw new Error(json.error ?? 'Failed to load plan');
   return json;
@@ -34,6 +35,11 @@ export function Planner() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTransfer, setActiveTransfer] = useState<number | null>(null);
   const [showRoutes, setShowRoutes] = useState(true);
+  // Static sample only: when the plan was recorded, shown where the live app shows when it loaded.
+  const [recorded, setRecorded] = useState<string | null>(null);
+  useEffect(() => {
+    if (SAMPLE) void capturedAt().then(setRecorded);
+  }, []);
 
   const stores = data?.stores ?? [];
   const byId = useMemo(() => new Map(stores.map((s) => [s.storeId, s])), [stores]);
@@ -99,7 +105,14 @@ export function Planner() {
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs text-white/70">
-            {dataUpdatedAt > 0 && <span>Loaded {new Date(dataUpdatedAt).toLocaleTimeString('en-AU')}</span>}
+            {SAMPLE
+              ? recorded && (
+                  <span>
+                    Recorded{' '}
+                    {new Date(recorded).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </span>
+                )
+              : dataUpdatedAt > 0 && <span>Loaded {new Date(dataUpdatedAt).toLocaleTimeString('en-AU')}</span>}
             <Button
               size="sm"
               variant="secondary"
@@ -214,7 +227,11 @@ export function Planner() {
                             )}
                             onMouseEnter={() => setHoverId(s.storeId)}
                             onMouseLeave={() => setHoverId(null)}
-                            onClick={() => selectStore(s.storeId)}
+                            onClick={() => {
+                              // The list gives way to the store detail, so this row never sees its mouse leave.
+                              setHoverId(null);
+                              selectStore(s.storeId);
+                            }}
                           >
                             <span
                               className="shrink-0 rounded-full"

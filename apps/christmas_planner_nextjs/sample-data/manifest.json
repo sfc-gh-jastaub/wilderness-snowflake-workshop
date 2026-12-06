@@ -1,0 +1,20 @@
+{
+ "capturedAt": "2026-12-06T09:22:40.699Z",
+ "demoDate": "2026-12-06",
+ "scenes": [
+  "Open the planner: every store, the three tiles and the sleigh transfer plan"
+ ],
+ "entries": [
+  {
+   "id": 1,
+   "method": "GET",
+   "path": "/api/plan",
+   "kind": "json",
+   "status": 200,
+   "contentType": "application/json",
+   "ms": 440,
+   "scene": 0,
+   "file": "entries/1.json"
+  }
+ ]
+}

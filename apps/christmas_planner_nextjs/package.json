@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "vitest run"
+    "test": "vitest run",
+    "capture:sample": "node scripts/capture-sample.mjs",
+    "build:try": "node scripts/build-try.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",

@@ -54,6 +54,7 @@ export function AustraliaMap({
   );
   const focusId = hoverId ?? selectedId;
   const hover = hoverId ? byId.get(hoverId) : undefined;
+  const hoverPt = hover ? pts.get(hover.storeId) : undefined;
   const maxTents = Math.max(1, ...transfers.map((t) => t.tents));
 
   // Biggest bubbles first so small ones stay clickable on top.
@@ -182,12 +183,16 @@ export function AustraliaMap({
         })}
       </svg>
 
-      {hover && (
+      {hover && hoverPt && (
         <div
-          className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-[calc(100%+14px)] rounded-lg border bg-popover/95 p-3 text-xs shadow-xl backdrop-blur animate-in fade-in zoom-in-95 duration-150"
+          className="pointer-events-none absolute z-10 w-56 rounded-lg border bg-popover/95 p-3 text-xs shadow-xl backdrop-blur animate-in fade-in zoom-in-95 duration-150"
           style={{
-            left: `${(pts.get(hover.storeId)![0] / VIEW_W) * 100}%`,
-            top: `${(pts.get(hover.storeId)![1] / VIEW_H) * 100}%`,
+            left: `${(hoverPt[0] / VIEW_W) * 100}%`,
+            top: `${(hoverPt[1] / VIEW_H) * 100}%`,
+            // Centred above the store, but kept inside the map: east-coast stores sit near the card's edge.
+            translate: `${hoverPt[0] > VIEW_W * 0.75 ? 'calc(-100% + 20px)' : hoverPt[0] < VIEW_W * 0.25 ? '-20px' : '-50%'} ${
+              hoverPt[1] < VIEW_H * 0.28 ? '14px' : 'calc(-100% - 14px)'
+            }`,
           }}
         >
           <div className="flex items-center justify-between gap-2">
