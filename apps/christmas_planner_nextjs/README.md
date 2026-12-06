@@ -37,6 +37,21 @@ The KPIs and transfers are worked out in `lib/plan.ts`, served by `GET /api/plan
 
 The deployment settings are in `app.yml` (version 2): `WILDERNESS_HOL.LAB2_ANALYTICS`, warehouse `WILDERNESS_WH`, app name `CHRISTMAS_PLANNER`.
 
+## Browser demo
+
+A static copy of this app runs on GitHub Pages with no Snowflake account: [guide](https://sfc-gh-jastaub.github.io/wilderness-snowflake-workshop/demo/) and [demo](https://sfc-gh-jastaub.github.io/wilderness-snowflake-workshop/demo/try/). It replays one `GET /api/plan` recorded from a live run (`sample-data/`), and a ribbon says so.
+
+- `lib/sample.ts`: `apiFetch` is `fetch` in the live build; in the static build it answers from the recording. `lib/sample-ui.tsx` is the ribbon.
+- `next.config.mjs`: with `NEXT_PUBLIC_SAMPLE=true` the build is a static export to `.next-try/`; otherwise it is the standalone build `app.yml` deploys.
+- To refresh it, run the live app (`npm run dev`), then:
+
+```bash
+npm run capture:sample
+PAGES_BASE_PATH=/wilderness-snowflake-workshop/demo/try OUT_DIR=../../demo/try SITE_ROOT=../.. npm run build:try
+uv run --with playwright python scripts/click_through.py --site-root ../.. --repo wilderness-snowflake-workshop --path demo/try --images ../../demo/images
+python3 scripts/scrub_check.py ../../demo sample-data
+```
+
 ## Pitfalls
 
 - Keep the `turbopack.root` / `outputFileTracingRoot` pin in `next.config.mjs`.
